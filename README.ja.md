@@ -39,6 +39,7 @@ python3 -m unittest discover -s tests -v  # テスト（28件）
 | `f(a, b)` | 呼び出し |
 | `cond ? A : B` | 条件 |
 | `▷1, 2, 3▽` | リスト |
+| `xs[i]` / `s[i]` | 添字（0始まり、負は末尾から） |
 | `{name: "Taro", age: 25}` / `u.name` | レコードとフィールド参照 |
 | `{"k": 1}` / `{}` | マップ / 空マップ |
 | `✓v` / `✗"reason"` | Result の成功 / 失敗（例外は無い） |
@@ -54,6 +55,10 @@ python3 -m unittest discover -s tests -v  # テスト（28件）
 型: `Int` / `Str` / `Bool` / `Unit` / `List<T>` / `Map<K,V>` /
 `Result<T,E>` / レコード型 `{name: Str, age: Int}` /
 関数型 `Int→Str`・`(Int,Int)→Int` / 型変数（小文字1文字）。
+複数引数のシグネチャはカリー化形 `Int→Int→Int` やカンマ形
+`Int, Int → Int` でも書け、いずれも同じ2引数関数を表す
+（呼び出しは常に `f(a, b)`）。括弧付き `(Int→Int)→Int` は
+高階関数型のまま。
 
 効果タグ: `pure` / `io.out` / `io.fs.read` / `io.fs.write` / `io.net` /
 `io.rand` / `io.clock` / `io.db` / `state`。
@@ -74,9 +79,18 @@ show(fib(10))
 
 `show(x)`（`io.out`）、`range(a, b)`（両端含む）、`map(f, xs)`、
 `filter(p, xs)`、`fold(f, init, xs)`、`sum(xs)`、`str(x)`、
-`split(s, sep)`、`get(d, k, default)`、`put(d, k, v)`（不変、複製を返す）、
-`keys(d)`、`len(xs)`、`read(path)`（`io.fs.read`、`Result<Str,Str>`）、
+`split(s, sep)`、`chars(s)`（1文字ずつのリスト）、`join(xs, sep)`、
+`get(d, k, default)`、`put(d, k, v)`（不変、複製を返す）、
+`keys(d)`、`len(xs)`（リスト・文字列）、`sort(xs)`（昇順）、
+`reverse(xs)`、`contains(xs, x)`（リスト所属・部分文字列）、
+`append(xs, x)`（不変、新リストを返す）、`abs(n)`、
+`read(path)`（`io.fs.read`、`Result<Str,Str>`）、
 `write(path, s)`（`io.fs.write`、`Result<Unit,Str>`）。
+
+添字 `xs[i]` はリストと文字列に使える（文字列は1文字の文字列を返す）。
+範囲外の添字は0除算と同様、位置付きの実行時エラーになる
+（`Result` は返さない。仕様準拠の生成コードの直接値の形を保つため。
+`Result` 化するかは未決定）。
 
 表示形式は決定的: `✓55`、`✗"neg"`、`▷1, 2▽`、
 `{name: "Taro", age: 25}`、`{"cat": 2, "the": 3}`（マップはキー順）。

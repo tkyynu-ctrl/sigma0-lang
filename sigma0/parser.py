@@ -14,13 +14,15 @@ Grammar (v0.1):
   add      := mul (("+"|"-") mul)*
   mul      := unary (("*"|"/"|"%") unary)*
   unary    := ("¬"|"-"|"✓"|"✗") unary | postfix
-  postfix  := atom ( "(" args ")" | "." IDENT )*
+  postfix  := atom ( "(" args ")" | "." IDENT | "[" expr "]" )*
   atom     := INT | STR | "true" | "false" | IDENT
             | "λ" IDENT* "." expr
             | "▷" (expr ("," expr)*)? "▽"
             | "{" ... "}"        # record {name: v} / map {"k": v} / empty map {}
             | "(" expr ")"
   type     := "(" type ("," type)* ")" "→" type     # function type (multiple params)
+            | typeatom ("→" typeatom)+ "→" type    # curried chain = multiple params
+            | typeatom ("," typeatom)+ "→" type    # comma params (signature top level)
             | typeatom "→" type                     # function type (one param)
             | IDENT ("<" type ("," type)* ">")?     # Int / List<T> / Result<T,E> / type variable a
             | "{" IDENT ":" type ("," IDENT ":" type)* "}"  # record type
@@ -103,6 +105,12 @@ class Field(Node):
 
 
 @dataclass
+class Index(Node):
+    container: object = None
+    index: object = None
+
+
+@dataclass
 class Def(Node):
     name: str = ""
     signature: object = None  # TypeExpr or None
@@ -126,6 +134,7 @@ class TypeExpr:
     effects: frozenset = frozenset()             # fun: effects (!pure = empty set)
     line: int = 0
     col: int = 0
+    paren: bool = False  # written in parentheses (blocks curried-chain flattening)
 
 
 EFFECT_TAGS = {
@@ -212,7 +221,7 @@ class Parser:
             if t2.kind == "SYM" and t2.value == ":":
                 self.next()
                 self.next()
-                sig = self.parse_type()
+                sig = self.parse_type(top=True)
                 effects = frozenset()
                 if self.eat_sym("!"):
                     effects = self.parse_effects()
@@ -249,38 +258,54 @@ class Parser:
         return frozenset(effects)
 
     # -- types --
-    def parse_type(self):
+    def parse_type(self, top=False):
         t = self.peek()
         if self.at_sym("("):
             # (A, B) -> C, or a parenthesized type
-            save = self.pos
-            try:
-                self.next()
-                params = [self.parse_type()]
-                while self.eat_sym(","):
-                    params.append(self.parse_type())
-                self.expect_sym(")")
-                if self.eat_sym("→"):
-                    ret = self.parse_type()
-                    return TypeExpr("fun", args=params, ret=ret,
-                                    effects=self._type_effects(), line=t.line, col=t.col)
-                if len(params) == 1:
-                    return params[0]
-                raise SigmaError(
-                    "tuple types are not supported "
-                    "(parentheses are only for function parameter lists)",
-                    t.line, t.col,
-                    ja="タプル型は未対応（関数の引数リストとしてのみ使用可）")
-            except SigmaError:
-                if self.pos == save:
-                    raise
-                raise
+            self.next()
+            params = [self.parse_type()]
+            while self.eat_sym(","):
+                params.append(self.parse_type())
+            self.expect_sym(")")
+            if self.eat_sym("→"):
+                ret = self.parse_type()
+                return TypeExpr("fun", args=params, ret=ret,
+                                effects=self._type_effects(),
+                                line=t.line, col=t.col, paren=True)
+            if len(params) == 1:
+                params[0].paren = True
+                return params[0]
+            raise SigmaError(
+                "tuple types are not supported "
+                "(parentheses are only for function parameter lists)",
+                t.line, t.col,
+                ja="タプル型は未対応（関数の引数リストとしてのみ使用可）")
         base = self.parse_type_atom()
+        if top and self.at_sym(","):
+            # A, B -> C (comma parameter list, signature top level only;
+            # inside <...> a comma separates type arguments instead)
+            params = [base]
+            while self.eat_sym(","):
+                params.append(self.parse_type_atom())
+            self.expect_sym("→")
+            ret = self.parse_type()
+            return self._fun_type(params, ret, t)
         if self.eat_sym("→"):
             ret = self.parse_type()
-            return TypeExpr("fun", args=[base], ret=ret,
-                            effects=self._type_effects(), line=t.line, col=t.col)
+            return self._fun_type([base], ret, t)
         return base
+
+    def _fun_type(self, params, ret, t):
+        # A curried chain A->B->C denotes a multi-parameter function
+        # (calls are f(a, b), not f(a)(b)), so flatten unparenthesized
+        # function types in return position. (A->B)->C stays higher-order.
+        effects = self._type_effects()
+        if ret.kind == "fun" and not ret.paren:
+            params = params + ret.args
+            effects = effects | ret.effects
+            ret = ret.ret
+        return TypeExpr("fun", args=params, ret=ret, effects=effects,
+                        line=t.line, col=t.col)
 
     def _type_effects(self):
         if self.eat_sym("!"):
@@ -441,6 +466,15 @@ class Parser:
                                      ja="フィールド名が必要")
                 self.next()
                 expr = Field(op.line, op.col, expr, name_tok.value)
+            elif self.at_sym("["):
+                op = self.next()
+                self.depth += 1
+                self.skip_newlines()
+                index = self.parse_expr()
+                self.skip_newlines()
+                self.expect_sym("]")
+                self.depth -= 1
+                expr = Index(op.line, op.col, expr, index)
             else:
                 break
         return expr

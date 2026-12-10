@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from .errors import SigmaError
 
-SYMBOLS = set("≔λ▷▽✓✗≫▸∧∨¬≤≥≠→!?:.,(){}<> =+-*/%;".replace(" ", ""))
+SYMBOLS = set("≔λ▷▽✓✗≫▸∧∨¬≤≥≠→!?:.,(){}[]<> =+-*/%;".replace(" ", ""))
 
 
 @dataclass

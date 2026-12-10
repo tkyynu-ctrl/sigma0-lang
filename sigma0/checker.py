@@ -151,6 +151,7 @@ def builtin_env():
     k1, v1 = kv()
     k2, v2 = kv()
     k3, v3 = kv()
+    a_sort, a_rev, a_app = TVar(), TVar(), TVar()
     return {
         "show": ("normal", TFun([TVar()], UNIT(), {"io.out"})),
         "range": ("normal", TFun([INT(), INT()], TCon("List", [INT()]))),
@@ -166,10 +167,20 @@ def builtin_env():
         "write": ("normal", TFun([STR(), STR()],
                                  TCon("Result", [UNIT(), STR()]),
                                  {"io.fs.write"})),
+        "chars": ("normal", TFun([STR()], TCon("List", [STR()]))),
+        "join": ("normal", TFun([TCon("List", [STR()]), STR()], STR())),
+        "sort": ("normal", TFun([TCon("List", [a_sort])],
+                                TCon("List", [a_sort]))),
+        "reverse": ("normal", TFun([TCon("List", [a_rev])],
+                                   TCon("List", [a_rev]))),
+        "append": ("normal", TFun([TCon("List", [a_app]), a_app],
+                                  TCon("List", [a_app]))),
+        "abs": ("normal", TFun([INT()], INT())),
         "map": ("map", None),
         "filter": ("filter", None),
         "fold": ("fold", None),
         "len": ("len", None),
+        "contains": ("contains", None),
     }
 
 
@@ -381,6 +392,23 @@ class Checker:
                 node.line, node.col,
                 ja=f"レコードでない値 {show_type(t)} のフィールド "
                    f"{node.name} は参照できない")
+        if isinstance(node, P.Index):
+            t, e = self.check_expr(node.container, local)
+            it, ie = self.check_expr(node.index, local)
+            unify(it, INT(), node, "index type", "添字の型")
+            pt = prune(t)
+            if isinstance(pt, TVar):
+                elem = TVar()
+                pt.link = TCon("List", [elem])
+                return elem, e | ie
+            if isinstance(pt, TCon) and pt.name == "List":
+                return pt.args[0], e | ie
+            if isinstance(pt, TCon) and pt.name == "Str":
+                return STR(), e | ie
+            raise SigmaError(
+                f"indexing only works on List or Str: {show_type(pt)}",
+                node.line, node.col,
+                ja=f"添字は List か Str にのみ使える: {show_type(pt)}")
         raise SigmaError("unknown syntax node", node.line, node.col,
                          ja="未知の構文ノード")
 
@@ -425,7 +453,8 @@ class Checker:
 
     def check_builtin_special(self, kind, node, local):
         name = node.func.name
-        arity = {"map": 2, "filter": 2, "fold": 3, "len": 1}[kind]
+        arity = {"map": 2, "filter": 2, "fold": 3, "len": 1,
+                 "contains": 2}[kind]
         if len(node.args) != arity:
             raise SigmaError(f"{name} takes {arity} argument(s)",
                              node.line, node.col,
@@ -441,6 +470,24 @@ class Checker:
                     node.line, node.col,
                     ja=f"len は List か Str にのみ使える: {show_type(pt)}")
             return INT(), e
+        if kind == "contains":
+            t, e = self.check_expr(node.args[0], local)
+            xt, xe = self.check_expr(node.args[1], local)
+            pt = prune(t)
+            if isinstance(pt, TVar):
+                pt.link = TCon("List", [xt])
+            elif isinstance(pt, TCon) and pt.name == "List":
+                unify(pt.args[0], xt, node, "element type of contains",
+                      "contains の要素の型")
+            elif isinstance(pt, TCon) and pt.name == "Str":
+                unify(xt, STR(), node, "substring type of contains",
+                      "contains の部分文字列の型")
+            else:
+                raise SigmaError(
+                    f"contains only works on List or Str: {show_type(pt)}",
+                    node.line, node.col,
+                    ja=f"contains は List か Str にのみ使える: {show_type(pt)}")
+            return BOOL(), e | xe
         f_type, effects = self.check_expr(node.args[0], local)
         ft = prune(f_type)
         if isinstance(ft, TVar):

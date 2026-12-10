@@ -126,6 +126,7 @@ compatibility aliases.)
 | `f(a, b)` | call |
 | `cond ? A : B` | conditional |
 | `▷1, 2, 3▽` | list |
+| `xs[i]` / `s[i]` | indexing (0-based; negative counts from the end) |
 | `{name: "Taro", age: 25}` / `u.name` | record and field access |
 | `{"k": 1}` / `{}` | map / empty map |
 | `✓v` / `✗"reason"` | Result ok / error (there are no exceptions) |
@@ -141,6 +142,10 @@ Statements are newline-separated; newlines are allowed inside brackets.
 Types: `Int` / `Str` / `Bool` / `Unit` / `List<T>` / `Map<K,V>` /
 `Result<T,E>` / record types `{name: Str, age: Int}` / function types
 `Int→Str`, `(Int,Int)→Int` / type variables (single lowercase letters).
+Multi-parameter signatures may also be written as a curried chain
+`Int→Int→Int` or a comma list `Int, Int → Int`; all three denote the
+same two-parameter function (calls are always `f(a, b)`). A
+parenthesized `(Int→Int)→Int` stays a higher-order function type.
 
 Effect tags: `pure` / `io.out` / `io.fs.read` / `io.fs.write` /
 `io.net` / `io.rand` / `io.clock` / `io.db` / `state`.
@@ -158,13 +163,22 @@ Effect tags: `pure` / `io.out` / `io.fs.read` / `io.fs.write` /
   extra fields are tolerated.
 - `+` works on Int/Str/List. Division by zero is a runtime error
   (whether it should become a `Result` is undecided).
+- Indexing `xs[i]` works on lists and strings (a string index yields
+  a one-character string). Out-of-range indexing is a runtime error
+  with position, like division by zero — it does not return a
+  `Result`, so spec-conforming generated code keeps its direct-value
+  shape. Whether it should become a `Result` is undecided.
 
 ### Builtins
 
 `show(x)` (`io.out`), `range(a, b)` (inclusive at both ends),
 `map(f, xs)`, `filter(p, xs)`, `fold(f, init, xs)`, `sum(xs)`,
-`str(x)`, `split(s, sep)`, `get(d, k, default)`, `put(d, k, v)`
-(immutable; returns a copy), `keys(d)`, `len(xs)`, `read(path)`
+`str(x)`, `split(s, sep)`, `chars(s)` (list of one-character strings),
+`join(xs, sep)`, `get(d, k, default)`, `put(d, k, v)`
+(immutable; returns a copy), `keys(d)`, `len(xs)` (list or string),
+`sort(xs)` (ascending), `reverse(xs)`, `contains(xs, x)` (list
+membership or substring test), `append(xs, x)` (immutable; returns a
+new list), `abs(n)`, `read(path)`
 (`io.fs.read`, returns `Result<Str,Str>`), `write(path, s)`
 (`io.fs.write`, returns `Result<Unit,Str>`).
 

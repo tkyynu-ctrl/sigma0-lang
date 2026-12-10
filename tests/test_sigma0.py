@@ -256,5 +256,107 @@ class TestJapaneseDiagnostics(unittest.TestCase):
             os.unlink(path)
 
 
+class TestStdlibExpansion(unittest.TestCase):
+    """Indexing, chars/join/sort/reverse/contains/append/abs, len on
+    strings, and curried/comma multi-parameter signatures (spec/impl
+    alignment)."""
+
+    def test_index_list_and_string(self):
+        values, _, _ = run_src("xs ≔ ▷10, 20, 30▽\nxs[1]")
+        self.assertEqual(values, [20])
+        values, _, _ = run_src('"abc"[1]')
+        self.assertEqual(values, ["b"])
+
+    def test_index_negative_and_nested(self):
+        values, _, _ = run_src("xs ≔ ▷10, 20, 30▽\nxs[-1]")
+        self.assertEqual(values, [30])
+        values, _, _ = run_src("grid ≔ ▷▷1, 2▽, ▷3, 4▽▽\ngrid[1][0]")
+        self.assertEqual(values, [3])
+        values, _, _ = run_src("range(1, 5)[2]")
+        self.assertEqual(values, [3])
+
+    def test_index_out_of_range_is_runtime_error(self):
+        with self.assertRaises(SigmaError) as cm:
+            run_src("xs ≔ ▷1▽\nxs[5]")
+        self.assertIn("index out of range", cm.exception.message)
+        with self.assertRaises(SigmaError):
+            run_src("xs ≔ ▷1▽\nxs[0-2]")
+
+    def test_index_type_errors(self):
+        with self.assertRaises(SigmaError):
+            check(parse("x ≔ 5[0]"))
+        with self.assertRaises(SigmaError):
+            check(parse('xs ≔ ▷1▽\nxs["a"]'))
+
+    def test_chars_join_roundtrip(self):
+        values, _, _ = run_src('chars("abc")')
+        self.assertEqual(values, [["a", "b", "c"]])
+        values, _, _ = run_src('join(▷"a", "b"▽, "-")')
+        self.assertEqual(values, ["a-b"])
+        values, _, _ = run_src(
+            'rev : Str→Str !pure ≔ λs. join(reverse(chars(s)), "")\n'
+            'rev("abc")')
+        self.assertEqual(values, ["cba"])
+
+    def test_sort_reverse_append_abs(self):
+        values, _, _ = run_src("sort(▷3, 1, 2▽)")
+        self.assertEqual(values, [[1, 2, 3]])
+        values, _, _ = run_src('sort(▷"b", "a"▽)')
+        self.assertEqual(values, [["a", "b"]])
+        values, _, _ = run_src("reverse(▷1, 2, 3▽)")
+        self.assertEqual(values, [[3, 2, 1]])
+        values, _, _ = run_src("abs(0-5) + abs(5)")
+        self.assertEqual(values, [10])
+
+    def test_append_is_immutable(self):
+        values, _, _ = run_src(
+            "xs ≔ ▷1, 2▽\nys ≔ append(xs, 3)\nlen(xs) + len(ys)")
+        self.assertEqual(values, [5])
+
+    def test_contains_list_and_string(self):
+        values, _, _ = run_src("contains(▷1, 2▽, 2)")
+        self.assertEqual(values, [True])
+        values, _, _ = run_src('contains("abc", "b")')
+        self.assertEqual(values, [True])
+        values, _, _ = run_src('contains("abc", "z")')
+        self.assertEqual(values, [False])
+        with self.assertRaises(SigmaError):
+            check(parse("contains(5, 1)"))
+
+    def test_len_on_string(self):
+        values, _, _ = run_src('len("hello")')
+        self.assertEqual(values, [5])
+
+    def test_new_builtins_type_errors(self):
+        for src in ('chars(5)', 'abs("a")', 'join(▷1, 2▽, "-")',
+                    'append(▷1▽, "a")', 'reverse("abc")'):
+            with self.assertRaises(SigmaError, msg=src):
+                check(parse(src))
+
+    def test_curried_signature(self):
+        values, _, _ = run_src(
+            "add : Int→Int→Int !pure ≔ λa b. a+b\nadd(2, 3)")
+        self.assertEqual(values, [5])
+
+    def test_comma_signature(self):
+        values, _, _ = run_src(
+            "add : Int, Int → Int !pure ≔ λa b. a+b\nadd(2, 3)")
+        self.assertEqual(values, [5])
+
+    def test_tuple_signature_still_works(self):
+        values, _, _ = run_src(
+            "add : (Int,Int)→Int !pure ≔ λa b. a+b\nadd(2, 3)")
+        self.assertEqual(values, [5])
+
+    def test_curried_signature_mismatch_rejected(self):
+        with self.assertRaises(SigmaError):
+            check(parse('f : Int→Str→Int !pure ≔ λa b. a+b'))
+
+    def test_higher_order_signature_not_flattened(self):
+        sig = parse("apply : (Int→Int)→Int ≔ λf. f(3)")[0].signature
+        self.assertEqual(len(sig.args), 1)
+        self.assertEqual(sig.args[0].kind, "fun")
+
+
 if __name__ == "__main__":
     unittest.main()

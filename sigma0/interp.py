@@ -165,6 +165,24 @@ class Interpreter:
             except OSError as e:
                 return Err(str(e))
 
+        def sort_(args, node):
+            try:
+                return sorted(args[0])
+            except TypeError:
+                raise SigmaError(
+                    "sort elements are not mutually comparable",
+                    node.line, node.col,
+                    ja="sort の要素同士を比較できない")
+
+        def join_(args, node):
+            try:
+                return args[1].join(args[0])
+            except TypeError:
+                raise SigmaError(
+                    "join expects a list of strings and a string separator",
+                    node.line, node.col,
+                    ja="join は文字列リストと文字列の区切りが必要")
+
         return {
             "show": Builtin("show", show, "io.out"),
             "range": Builtin("range", range_),
@@ -178,6 +196,13 @@ class Interpreter:
             "put": Builtin("put", lambda a, n: {**a[0], a[1]: a[2]}),
             "keys": Builtin("keys", lambda a, n: sorted(a[0], key=lambda x: str(x))),
             "len": Builtin("len", lambda a, n: len(a[0])),
+            "chars": Builtin("chars", lambda a, n: list(a[0])),
+            "join": Builtin("join", join_),
+            "sort": Builtin("sort", sort_),
+            "reverse": Builtin("reverse", lambda a, n: list(reversed(a[0]))),
+            "contains": Builtin("contains", lambda a, n: a[1] in a[0]),
+            "append": Builtin("append", lambda a, n: list(a[0]) + [a[1]]),
+            "abs": Builtin("abs", lambda a, n: abs(a[0])),
             "read": Builtin("read", read_, "io.fs.read"),
             "write": Builtin("write", write_, "io.fs.write"),
         }
@@ -267,6 +292,24 @@ class Interpreter:
                 return record[node.name]
             raise SigmaError(f"no such field {node.name}", node.line, node.col,
                              ja=f"フィールド {node.name} が無い")
+        if isinstance(node, P.Index):
+            container = self.eval(node.container, env)
+            index = self.eval(node.index, env)
+            if not isinstance(container, (list, str)) \
+                    or not isinstance(index, int) \
+                    or isinstance(index, bool):
+                raise SigmaError(
+                    "indexing expects a list or string and an integer index",
+                    node.line, node.col,
+                    ja="添字はリストか文字列と整数の添字が必要")
+            # Negative indices count from the end (Python-style).
+            if not -len(container) <= index < len(container):
+                raise SigmaError(
+                    f"index out of range: {index} "
+                    f"(length {len(container)})",
+                    node.line, node.col,
+                    ja=f"添字が範囲外: {index}（長さ {len(container)}）")
+            return container[index]
         raise SigmaError("unknown syntax node", node.line, node.col,
                          ja="未知の構文ノード")
 
