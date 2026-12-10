@@ -1,0 +1,6 @@
+# Demo: Result propagation with ≫ (no exceptions).
+# On ✗ the right side is not evaluated; the error flows through as-is.
+check_age : Int→Result<Int,Str> !pure ≔ λn. n<0 ? ✗"negative" : ✓n
+label : Int→Result<Str,Str> !pure ≔ λn. ✓("age is " + str(n))
+show(check_age(25) ≫ label)
+show(check_age(-1) ≫ label)

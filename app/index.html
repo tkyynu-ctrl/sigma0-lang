@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1420">
+<meta name="description" content="Σ0 — an AI-native programming language with static effect checking, permission guardrails and fuel-bounded execution. Runs fully offline as a PWA.">
+<title>Σ0 — AI-native language demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Σ0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">Σ0</span>
+    <div>
+      <h1 data-i18n="title">Σ0 Guardrail Demo</h1>
+      <p data-i18n="subtitle">An AI-native language: effects are declared, checked, and gated.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="net-status" class="net-status" data-i18n="online">online</span>
+    <button id="lang-toggle" class="ghost-btn" type="button">日本語</button>
+    <button id="install-btn" class="ghost-btn" type="button" hidden data-i18n="install">Install</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="demos-h">
+    <h2 id="demos-h" data-i18n="demos">Demo programs</h2>
+    <div id="demo-list" class="demo-list" role="listbox" aria-label="Demo programs"></div>
+    <p id="demo-desc" class="demo-desc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="perms-h">
+    <h2 id="perms-h" data-i18n="permissions">Permissions (effect capabilities)</h2>
+    <p class="hint" data-i18n="permissionsHint">
+      A program may only use effects you permit here. The checker knows every
+      effect a program needs before it runs — unpermitted programs are
+      refused up front, and the runtime gate refuses them again.
+    </p>
+    <div id="perm-list" class="perm-list"></div>
+  </section>
+
+  <section class="card" aria-labelledby="editor-h">
+    <div class="editor-head">
+      <h2 id="editor-h" data-i18n="editor">Σ0 code</h2>
+      <div class="fuel-box">
+        <label for="fuel-input" data-i18n="fuelLimit">Fuel limit</label>
+        <input id="fuel-input" type="number" min="100" step="100" value="100000">
+      </div>
+    </div>
+    <div id="symbol-palette" class="symbol-palette" aria-label="Symbol palette"></div>
+    <textarea id="code" rows="9" spellcheck="false" autocapitalize="off"
+      autocomplete="off" autocorrect="off"
+      aria-label="Σ0 source code"></textarea>
+    <div class="run-row">
+      <button id="check-btn" class="secondary-btn" type="button" data-i18n="check">Check</button>
+      <button id="run-btn" class="primary-btn" type="button" data-i18n="run">Run</button>
+    </div>
+    <div class="fuel-meter" aria-hidden="true">
+      <div id="fuel-bar" class="fuel-bar"></div>
+    </div>
+    <p id="fuel-text" class="fuel-text"></p>
+  </section>
+
+  <section class="card" aria-labelledby="output-h">
+    <h2 id="output-h" data-i18n="output">Output</h2>
+    <div id="status" class="status" role="status"></div>
+    <pre id="output" class="output" aria-live="polite"></pre>
+  </section>
+
+  <section class="card about" aria-labelledby="about-h">
+    <h2 id="about-h" data-i18n="about">About Σ0</h2>
+    <p data-i18n="aboutBody">
+      Σ0 is an experimental programming language designed to be written by AI
+      agents, not humans. Every function declares its effects
+      (pure, io.out, io.loc, io.net, …); the checker rejects undeclared
+      effects before execution, execution is fuel-bounded so runaway code
+      stops, and errors are Result values (✓/✗) instead of exceptions.
+      This app runs the full checker and interpreter on your device and
+      works offline. Location and network are mocks — the permission gate
+      around them is real.
+    </p>
+    <p>
+      <a href="https://github.com/tkyynu-ctrl/sigma0-lang" target="_blank" rel="noopener"
+         data-i18n="repoLink">Source, spec and benchmarks on GitHub</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footer">Σ0 experimental v0.1 · Apache-2.0 · Works offline after first load</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Demo: effect rejection.
+# greet is declared !pure, but show carries the io.out effect.
+# The checker refuses this program before it ever runs:
+#   sigma0 check examples/effect_rejection.s0
+greet : Str→Unit !pure ≔ λname. show(name)
+greet("world")

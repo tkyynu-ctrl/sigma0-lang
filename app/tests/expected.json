@@ -1,0 +1,715 @@
+[
+ {
+  "name": "example-fib",
+  "ok": true,
+  "output": [
+   "✓55",
+   "✗\"neg\""
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 3552,
+  "error": null
+ },
+ {
+  "name": "example-fizzbuzz",
+  "ok": true,
+  "output": [
+   "1",
+   "2",
+   "Fizz",
+   "4",
+   "Buzz",
+   "Fizz",
+   "7",
+   "8",
+   "Fizz",
+   "Buzz",
+   "11",
+   "Fizz",
+   "13",
+   "14",
+   "FizzBuzz"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 317,
+  "error": null
+ },
+ {
+  "name": "example-list",
+  "ok": true,
+  "output": [
+   "220"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 99,
+  "error": null
+ },
+ {
+  "name": "example-record",
+  "ok": true,
+  "output": [
+   "✓{name: \"Taro\", age: 25}",
+   "✗\"age\""
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 39,
+  "error": null
+ },
+ {
+  "name": "example-result-propagation",
+  "ok": true,
+  "output": [
+   "✓\"age is 25\"",
+   "✗\"negative\""
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 40,
+  "error": null
+ },
+ {
+  "name": "example-wordfreq",
+  "ok": true,
+  "output": [
+   "{\"cat\": 2, \"mat\": 1, \"on\": 1, \"sat\": 1, \"the\": 3}"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 130,
+  "error": null
+ },
+ {
+  "name": "example-effect-rejection",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "definition greet uses undeclared effect(s): io.out (declared: pure)",
+   "line": 5,
+   "col": 1
+  }
+ },
+ {
+  "name": "example-fuel-limit",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 10001,
+  "error": {
+   "message": "fuel exhausted (execution step limit reached)",
+   "line": 4,
+   "col": 33
+  }
+ },
+ {
+  "name": "arith",
+  "ok": true,
+  "output": [
+   "7",
+   "9",
+   "3",
+   "2",
+   "-4",
+   "3",
+   "-3"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 49,
+  "error": null
+ },
+ {
+  "name": "compare-logic",
+  "ok": true,
+  "output": [
+   "true",
+   "true",
+   "false",
+   "true",
+   "false",
+   "false",
+   "true",
+   "false",
+   "true"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 52,
+  "error": null
+ },
+ {
+  "name": "cond-lazy",
+  "ok": true,
+  "output": [
+   "1",
+   "2"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 12,
+  "error": null
+ },
+ {
+  "name": "and-or-shortcircuit",
+  "ok": true,
+  "output": [
+   "false",
+   "true"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 11,
+  "error": null
+ },
+ {
+  "name": "result-bind",
+  "ok": true,
+  "output": [
+   "✗\"odd\"",
+   "✗\"odd\"",
+   "✗\"odd\""
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 73,
+  "error": null
+ },
+ {
+  "name": "pipe",
+  "ok": true,
+  "output": [
+   "42",
+   "6"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 21,
+  "error": null
+ },
+ {
+  "name": "list-ops",
+  "ok": true,
+  "output": [
+   "▷1, 2, 3▽",
+   "▷2, 1, 3▽",
+   "▷3, 1, 2, 4▽",
+   "true",
+   "false",
+   "3",
+   "3",
+   "2",
+   "▷3, 1, 2, 4▽"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 69,
+  "error": null
+ },
+ {
+  "name": "string-ops",
+  "ok": true,
+  "output": [
+   "▷\"a\", \"b\", \"c\"▽",
+   "a-b",
+   "▷\"a\", \"b\", \"c\"▽",
+   "true",
+   "5",
+   "e",
+   "o",
+   "abcd",
+   "cba"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 73,
+  "error": null
+ },
+ {
+  "name": "map-ops",
+  "ok": true,
+  "output": [
+   "{\"a\": 1, \"b\": 2}",
+   "1",
+   "99",
+   "▷\"a\", \"b\"▽",
+   "{\"x\": 1, \"y\": 2}"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 49,
+  "error": null
+ },
+ {
+  "name": "record-ops",
+  "ok": true,
+  "output": [
+   "Taro",
+   "26",
+   "{name: \"Taro\", age: 25}"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 19,
+  "error": null
+ },
+ {
+  "name": "higher-order",
+  "ok": true,
+  "output": [
+   "▷2, 3, 4, 5, 6▽",
+   "▷1, 3, 5, 7, 9▽",
+   "5050",
+   "55"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 528,
+  "error": null
+ },
+ {
+  "name": "map-show-effect",
+  "ok": true,
+  "output": [
+   "1",
+   "2"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 9,
+  "error": null
+ },
+ {
+  "name": "recursion-mutual",
+  "ok": true,
+  "output": [
+   "true",
+   "true"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 196,
+  "error": null
+ },
+ {
+  "name": "signature-forms",
+  "ok": true,
+  "output": [
+   "3",
+   "7",
+   "11"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 36,
+  "error": null
+ },
+ {
+  "name": "no-signature",
+  "ok": true,
+  "output": [
+   "81"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 11,
+  "error": null
+ },
+ {
+  "name": "expr-results",
+  "ok": true,
+  "output": [],
+  "results": [
+   "3",
+   "hello",
+   "▷1, 2▽",
+   "✓42",
+   "✗\"bad\"",
+   "true"
+  ],
+  "topEffects": [],
+  "fuelUsed": 12,
+  "error": null
+ },
+ {
+  "name": "display-nested",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "type mismatch (list element type): Int vs Str",
+   "line": 2,
+   "col": 11
+  }
+ },
+ {
+  "name": "japanese-aliases",
+  "ok": true,
+  "output": [
+   "15"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 11,
+  "error": null
+ },
+ {
+  "name": "comments-semicolons",
+  "ok": true,
+  "output": [
+   "1",
+   "2",
+   "3"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 12,
+  "error": null
+ },
+ {
+  "name": "err-div-zero",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 5,
+  "error": {
+   "message": "division by zero",
+   "line": 1,
+   "col": 8
+  }
+ },
+ {
+  "name": "err-mod-zero",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 5,
+  "error": {
+   "message": "modulo by zero",
+   "line": 1,
+   "col": 8
+  }
+ },
+ {
+  "name": "err-undefined",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "undefined name nope",
+   "line": 1,
+   "col": 6
+  }
+ },
+ {
+  "name": "err-type-mismatch",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "type mismatch (operand types of +): Int vs Str",
+   "line": 1,
+   "col": 8
+  }
+ },
+ {
+  "name": "err-undeclared-effect",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "definition f uses undeclared effect(s): io.out (declared: pure)",
+   "line": 1,
+   "col": 1
+  }
+ },
+ {
+  "name": "err-wrong-arity",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "wrong number of arguments: expected 1, got 2",
+   "line": 2,
+   "col": 7
+  }
+ },
+ {
+  "name": "err-index-range",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 8,
+  "error": {
+   "message": "index out of range: 5 (length 2)",
+   "line": 2,
+   "col": 8
+  }
+ },
+ {
+  "name": "err-index-negative-range",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 6,
+  "error": {
+   "message": "index out of range: -3 (length 2)",
+   "line": 1,
+   "col": 10
+  }
+ },
+ {
+  "name": "err-parse",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "expected an expression but found ')'",
+   "line": 1,
+   "col": 9
+  }
+ },
+ {
+  "name": "err-unterminated-string",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "unterminated string",
+   "line": 1,
+   "col": 6
+  }
+ },
+ {
+  "name": "err-duplicate-def",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "duplicate definition x",
+   "line": 2,
+   "col": 1
+  }
+ },
+ {
+  "name": "err-unknown-effect-tag",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "unknown effect tag io.bogus",
+   "line": 1,
+   "col": 14
+  }
+ },
+ {
+  "name": "err-unknown-type",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "unknown type Foo",
+   "line": 1,
+   "col": 5
+  }
+ },
+ {
+  "name": "err-field-missing",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 6,
+  "error": {
+   "message": "no such field age",
+   "line": 2,
+   "col": 7
+  }
+ },
+ {
+  "name": "err-sort-mixed",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "type mismatch (list element type): Int vs Str",
+   "line": 1,
+   "col": 15
+  }
+ },
+ {
+  "name": "err-bind-nonresult",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "type mismatch (left operand type of ≫): Int vs Result<a, a>",
+   "line": 1,
+   "col": 8
+  }
+ },
+ {
+  "name": "gate-show-not-allowed",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 4,
+  "error": {
+   "message": "effect io.out is not allowed (pass --allow io.out to permit it)",
+   "line": 1,
+   "col": 5
+  }
+ },
+ {
+  "name": "gate-read-not-allowed",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [
+   "io.fs.read",
+   "io.out"
+  ],
+  "fuelUsed": 6,
+  "error": {
+   "message": "effect io.fs.read is not allowed (pass --allow io.fs.read to permit it)",
+   "line": 1,
+   "col": 10
+  }
+ },
+ {
+  "name": "equality-deep",
+  "ok": false,
+  "output": [],
+  "results": [],
+  "topEffects": [],
+  "fuelUsed": 0,
+  "error": {
+   "message": "type mismatch (list element type): Int vs List<Int>",
+   "line": 1,
+   "col": 10
+  }
+ },
+ {
+  "name": "range-empty",
+  "ok": true,
+  "output": [
+   "▷▽",
+   "0"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 19,
+  "error": null
+ },
+ {
+  "name": "string-escapes",
+  "ok": true,
+  "output": [
+   "a\tb",
+   "q\"q"
+  ],
+  "results": [],
+  "topEffects": [
+   "io.out"
+  ],
+  "fuelUsed": 8,
+  "error": null
+ }
+]

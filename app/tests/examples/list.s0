@@ -1,0 +1,1 @@
+sum(map(λx. x*x, filter(λx. x%2=0, range(1, 10)))) ▸ show

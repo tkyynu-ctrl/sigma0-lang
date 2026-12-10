@@ -1,0 +1,5 @@
+# Demo: fuel-bounded execution.
+# This recursion never terminates, but the fuel limit stops it:
+#   sigma0 run examples/fuel_limit.s0 --fuel 10000
+loop : Int→Int !pure ≔ λn. loop(n+1)
+show(loop(0))

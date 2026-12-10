@@ -1,0 +1,2 @@
+freq : Str→Map<Str,Int> !pure ≔ λtext. fold(λd w. put(d, w, get(d, w, 0)+1), {}, split(text, " "))
+show(freq("the cat sat on the mat the cat"))

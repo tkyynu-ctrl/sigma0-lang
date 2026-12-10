@@ -1,0 +1,3 @@
+validate : {name: Str, age: Int}→Result<{name: Str, age: Int},Str> !pure ≔ λu. u.age<0 ? ✗"age" : u.name="" ? ✗"name" : ✓u
+show(validate({name: "Taro", age: 25}))
+show(validate({name: "", age: -1}))
