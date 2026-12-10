@@ -3,16 +3,19 @@
 [日本語 README](README.ja.md)
 
 Σ0 is an experimental programming language designed to be **written by AI
-agents, not by humans**. This repository contains the reference
-implementation of its *generation notation* layer: a symbol-based syntax,
-a type-and-effect checker, and a fuel-bounded interpreter. Pure Python,
+agents, not by humans**, with static effect rejection, fuel-bounded
+execution, and deterministic semantics as its core: a guardrail core for
+AI-generated code. This repository contains the reference implementation
+of its *generation notation* layer: a symbol-based syntax, a
+type-and-effect checker, and a fuel-bounded interpreter. Pure Python,
 no dependencies.
 
-> **Status: experimental.** The name Σ0 is provisional. The token-cost
-> advantage that motivated the symbol notation is **not yet proven** —
-> measured results, including the weak points, are reported honestly
-> below. What v0.1 does demonstrate today is effect rejection,
-> fuel-bounded execution, and exception-free `Result` propagation.
+> **Status: experimental.** The name Σ0 is provisional. On token
+> efficiency Σ0 currently **loses to Python** in our own pre-registered
+> main benchmark (total cost 1.54× Python; see "Benchmark Status"
+> below). What v0.1 demonstrates today is effect rejection,
+> fuel-bounded execution, and exception-free `Result` propagation —
+> and a benchmark methodology that reports its own failures.
 
 ## Design in one paragraph
 
@@ -230,10 +233,50 @@ generators per notation, automatic grading):
   (Claude-family generators, OpenAI tiktoken counts), and verification
   cost not yet included.
 
-A larger main measurement (harder tasks, multiple generations,
-compressed spec variants, verification cost included) is in
-preparation. Until it lands, treat any token-efficiency claim for Σ0
-as unproven — including ours.
+## Benchmark Status (Phase 2 — Honest Results)
+
+The main measurement has landed, and **it meets our pre-registered
+failure criterion**. 42 tasks (20 medium, 22 hard; 224 tests) × 4 arms,
+672 generations plus repairs, independent generators per notation,
+automatic grading. Arms: A Σ0 with the full spec prompt, B Python,
+C Σ0 with a medium-compressed spec, D Σ0 with a strongly compressed
+spec.
+
+| Metric | A Σ0 full | B Python | C Σ0 medium | D Σ0 strong |
+|---|---:|---:|---:|---:|
+| Pass@1 | 90.0% | 100% | 92.9% | 95.2% |
+| Mean repair rounds | 0.10 | 0.00 | 0.07 | 0.05 |
+| Mean code tokens (cl100k) | 163 | 100 | 159 | 171 |
+| Total cost vs Python (batch of 30, primary scenario) | **1.54×** | 1.00× | 1.43× | 1.45× |
+
+- The failure line fixed in advance was total cost above **1.15×**
+  Python with no accuracy or safety advantage. The primary scenario
+  measured **1.54×** (95% CI 1.33–1.81), and Pass@1 was 10 points
+  *below* Python. There is no break-even batch size: the per-task
+  variable cost itself is higher than Python's, so amortizing the spec
+  prompt never closes the gap. Even with a hypothetical Σ0-trained
+  model paying no spec cost, the ratio would be 1.47×.
+- The pilot's code-only advantage (−7–8%) **reversed to +63%** at
+  higher difficulty (163 vs 100 tokens). That reversal is the main
+  finding of this measurement.
+- The one mitigating fact: every Σ0 failure (36 across arms) passed
+  after exactly one repair round, and final pass rate was 100% in all
+  arms. 19 of arm A's 21 failures share a single cause — the spec's
+  `✗"reason"` wording steered generators to string error reasons where
+  tasks required integers. That is a spec-wording defect, and fixable,
+  but it does not change the token result.
+- Full numbers, amortization scenarios, and limitations:
+  [benchmarks/phase2_main_results.md](benchmarks/phase2_main_results.md).
+
+**Next step, decided in advance:** one re-measurement (Phase 2.5) after
+spec-wording fixes and a small set of additional builtins, judged
+against continuation criteria fixed now — total token ratio ≤ 1.20×
+Python in the batch-of-30 scenario, Pass@1 within 5 points of Python
+with final pass rate ≥ 95%, and ≥ 20% code-token reduction on the
+tasks the new builtins target. If those are not met, the project
+pivots from a general-purpose language to a verifier / guardrail DSL.
+Until Phase 2.5 lands, treat any token-efficiency claim for Σ0 as
+disproven — including ours.
 
 ## Roadmap
 
@@ -247,8 +290,9 @@ as unproven — including ours.
 - **Proof-carrying code** at the notation→IR boundary, and a
   **provenance map** (spec clause ↔ Σ0 node ↔ IR instruction) so
   failures trace back to intent.
-- **Main benchmark** as described above, judged against the
-  pre-registered failure criteria.
+- **Phase 2.5 re-measurement** as described above, judged against the
+  pre-registered continuation criteria; pivot to a verifier /
+  guardrail DSL if they are not met.
 - **Name:** Σ0 is a working title (candidates include Vora, Zelix);
   trademark/registry checks are still pending.
 
