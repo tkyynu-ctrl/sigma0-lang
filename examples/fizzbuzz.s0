@@ -1,0 +1,2 @@
+fb : Int→Str !pure ≔ λn. n%15=0 ? "FizzBuzz" : n%3=0 ? "Fizz" : n%5=0 ? "Buzz" : str(n)
+map(show, map(fb, range(1, 15)))
